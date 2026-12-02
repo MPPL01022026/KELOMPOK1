@@ -10,6 +10,11 @@ Thumbs.db
 
 # Agents config
 .agents/
+AGENTS.md
+
+# Local docs / exports
+Naskah_Demo_Yunda_Fashion.docx
+lark_yundafashion_project.xlsx
 
 # Scratch / test files
 scratch/
