@@ -53,19 +53,19 @@
     </div>
 
     <!-- Tabel Produk -->
-    <div class="card-custom p-4">
+    <div class="card-custom p-3 p-md-4">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 mobile-card-table">
                 <thead class="table-light small">
                     <tr>
                         <th style="width: 70px;">Foto</th>
                         <th>Nama Produk</th>
                         <th>Kategori</th>
                         <th class="text-end">Harga Jual</th>
-                        <th class="text-center">Jumlah Varian</th>
+                        <th class="text-center">Varian</th>
                         <th class="text-center">Total Stok</th>
                         <th class="text-center">Status</th>
-                        <th class="text-end" style="width: 140px;">Aksi</th>
+                        <th class="text-end" style="width: 110px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="small">
@@ -74,51 +74,43 @@
                     <?php else: ?>
                         <?php foreach ($products as $p): ?>
                             <tr>
-                                <td>
-                                    <div class="rounded-3 overflow-hidden bg-light border d-flex align-items-center justify-content-center" style="width:50px; height:50px;">
+                                <td data-label="Foto">
+                                    <div class="rounded-3 overflow-hidden bg-light border d-flex align-items-center justify-content-center" style="width:48px; height:48px;">
                                         <?php if (!empty($p['image']) && file_exists(dirname(dirname(dirname(__DIR__))) . '/public/uploads/products/' . $p['image'])): ?>
                                             <img src="<?= $baseUrl ?>/public/uploads/products/<?= htmlspecialchars($p['image']) ?>" alt="Foto" style="width:100%; height:100%; object-fit:cover;">
                                         <?php else: ?>
-                                            <i class="bi bi-image text-muted fs-4"></i>
+                                            <i class="bi bi-image text-muted"></i>
                                         <?php endif; ?>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Produk">
                                     <a href="<?= $baseUrl ?>/products/edit/<?= $p['id'] ?>" class="fw-bold text-dark text-decoration-none">
                                         <?= htmlspecialchars($p['product_name']) ?>
                                     </a>
-                                    <small class="text-muted d-block text-truncate" style="max-width:280px;"><?= htmlspecialchars($p['description'] ?? 'Tidak ada deskripsi') ?></small>
+                                    <small class="text-muted d-block text-truncate" style="max-width:240px;"><?= htmlspecialchars($p['description'] ?? 'Tidak ada deskripsi') ?></small>
                                 </td>
-                                <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($p['category_name']) ?></span></td>
-                                <td class="text-end fw-bold text-dark"><?= App::formatRupiah($p['price']) ?></td>
-                                <td class="text-center">
-                                    <span class="badge bg-secondary-subtle text-dark border">
-                                        <?= (int)$p['variant_count'] ?> varian
-                                    </span>
+                                <td data-label="Kategori"><span class="badge bg-light text-dark border"><?= htmlspecialchars($p['category_name']) ?></span></td>
+                                <td data-label="Harga" class="text-end fw-bold text-dark"><?= App::formatRupiah($p['price']) ?></td>
+                                <td data-label="Varian" class="text-center">
+                                    <span class="badge bg-secondary-subtle text-dark border"><?= (int)$p['variant_count'] ?> varian</span>
                                 </td>
-                                <td class="text-center">
+                                <td data-label="Stok" class="text-center">
                                     <?php if ($p['total_stock'] <= 3): ?>
-                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold">
-                                            <?= (int)$p['total_stock'] ?> pcs (Kritis)
-                                        </span>
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold"><?= (int)$p['total_stock'] ?> pcs (Kritis)</span>
                                     <?php elseif ($p['total_stock'] <= 9): ?>
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-bold">
-                                            <?= (int)$p['total_stock'] ?> pcs (Menipis)
-                                        </span>
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-bold"><?= (int)$p['total_stock'] ?> pcs (Menipis)</span>
                                     <?php else: ?>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">
-                                            <?= (int)$p['total_stock'] ?> pcs (Aman)
-                                        </span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold"><?= (int)$p['total_stock'] ?> pcs (Aman)</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-center">
+                                <td data-label="Status" class="text-center">
                                     <?php if ($p['status'] === 'active'): ?>
                                         <span class="badge bg-success-subtle text-success rounded-pill px-2">Aktif</span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2">Non-Aktif</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-end">
+                                <td data-label="Aksi" class="text-end">
                                     <a href="<?= $baseUrl ?>/products/edit/<?= $p['id'] ?>" class="btn btn-sm btn-light border py-1 px-2 me-1" title="Kelola Varian & Edit">
                                         <i class="bi bi-pencil-square text-primary"></i>
                                     </a>

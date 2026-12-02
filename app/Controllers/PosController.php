@@ -56,13 +56,13 @@ class PosController extends Controller
         $changeAmount = (float)($input['change_amount'] ?? 0);
         $items = $input['items'] ?? [];
 
-        if (empty($items)) {
+        if (empty($items) || !is_array($items)) {
             $this->json(['success' => false, 'message' => 'Keranjang transaksi masih kosong.'], 400);
             return;
         }
 
-        if ($paidAmount < $totalAmount) {
-            $this->json(['success' => false, 'message' => 'Uang tunai yang dibayarkan kurang dari total belanja.'], 400);
+        if ($paidAmount <= 0) {
+            $this->json(['success' => false, 'message' => 'Masukkan nominal uang tunai pembayaran yang valid.'], 400);
             return;
         }
 

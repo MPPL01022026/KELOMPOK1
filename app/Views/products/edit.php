@@ -90,7 +90,7 @@
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 mobile-card-table">
                         <thead class="table-light small">
                             <tr>
                                 <th>Ukuran (Size)</th>
@@ -107,17 +107,17 @@
                             <?php else: ?>
                                 <?php foreach ($variants as $v): ?>
                                     <tr>
-                                        <td class="fw-bold"><?= htmlspecialchars($v['size']) ?></td>
-                                        <td>
+                                        <td data-label="Ukuran" class="fw-bold"><?= htmlspecialchars($v['size']) ?></td>
+                                        <td data-label="Warna">
                                             <span class="badge bg-light text-dark border">
                                                 <?= htmlspecialchars($v['color']) ?>
                                             </span>
                                         </td>
-                                        <td class="text-center fw-bold fs-6">
+                                        <td data-label="Stok" class="text-center fw-bold fs-6">
                                             <?= $v['stock'] ?> pcs
                                         </td>
-                                        <td class="text-center text-muted"><?= $v['min_stock'] ?></td>
-                                        <td class="text-center">
+                                        <td data-label="Batas Min" class="text-center text-muted"><?= $v['min_stock'] ?></td>
+                                        <td data-label="Status" class="text-center">
                                             <?php if ($v['stock'] <= 3 || $v['stock'] <= $v['min_stock']): ?>
                                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">Kritis</span>
                                             <?php elseif ($v['stock'] <= 9): ?>
@@ -126,7 +126,7 @@
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Aman</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-end">
+                                        <td data-label="Aksi" class="text-end">
                                             <form action="<?= $baseUrl ?>/products/variant/delete/<?= $v['id'] ?>" method="POST" class="d-inline" onsubmit="return confirm('Hapus varian ini?')">
                                                 <button type="submit" class="btn btn-sm btn-light border py-1 px-2" title="Hapus Varian">
                                                     <i class="bi bi-trash text-danger"></i>

@@ -23,10 +23,13 @@
             --brand-subtle: #fff1f2;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --bg-page: #f8fafc;
+            --bg-page: #f1f5f9;
             --border-color: #e2e8f0;
-            --sidebar-width: 250px;
+            --sidebar-width: 252px;
+            --topbar-height: 60px;
         }
+
+        * { box-sizing: border-box; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -38,170 +41,296 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Clean Sidebar */
+        /* ─── Sidebar ─────────────────────────────── */
         #sidebar {
             width: var(--sidebar-width);
             background: #0f172a;
             position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 1030;
+            top: 0; left: 0; bottom: 0;
+            z-index: 1040;
             display: flex;
             flex-direction: column;
-            border-right: 1px solid #1e293b;
-            transition: all 0.25s ease;
+            overflow: hidden;
+            transition: transform 0.28s cubic-bezier(.4,0,.2,1);
         }
 
         .sidebar-brand-box {
-            padding: 1.25rem 1.2rem;
+            padding: 1.1rem 1.2rem;
             display: flex;
             align-items: center;
             gap: 10px;
-            border-bottom: 1px solid #1e293b;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
             text-decoration: none;
+            flex-shrink: 0;
         }
 
         .brand-badge {
-            width: 36px;
-            height: 36px;
-            background: #be123c;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 1.15rem;
+            width: 36px; height: 36px;
+            background: var(--brand-primary);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            font-size: 1.1rem;
+            flex-shrink: 0;
         }
 
         .brand-text h6 {
-            color: #ffffff;
+            color: #fff;
             font-weight: 700;
             margin: 0;
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             letter-spacing: -0.2px;
+            line-height: 1.2;
         }
 
         .brand-text span {
-            color: #94a3b8;
-            font-size: 0.7rem;
+            color: #64748b;
+            font-size: 0.68rem;
             font-weight: 500;
             letter-spacing: 0.3px;
         }
 
         .sidebar-nav {
-            padding: 1rem 0.75rem;
+            padding: 0.6rem 0.65rem 1rem;
             list-style: none;
             margin: 0;
             overflow-y: auto;
             flex: 1;
+            scrollbar-width: thin;
+            scrollbar-color: #1e293b transparent;
         }
 
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+
         .sidebar-heading {
-            font-size: 0.68rem;
+            font-size: 0.65rem;
             font-weight: 700;
-            color: #475569;
+            color: #334155;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
-            padding: 0.75rem 0.75rem 0.25rem;
+            letter-spacing: 1px;
+            padding: 0.9rem 0.75rem 0.3rem;
         }
 
         .sidebar-nav li a {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 0.6rem 0.85rem;
+            padding: 0.56rem 0.85rem;
             color: #94a3b8;
             text-decoration: none;
             border-radius: 8px;
             font-weight: 500;
-            font-size: 0.88rem;
-            transition: all 0.15s ease;
-            margin-bottom: 2px;
+            font-size: 0.875rem;
+            transition: background 0.15s, color 0.15s;
+            margin-bottom: 1px;
+            position: relative;
         }
 
         .sidebar-nav li a:hover {
-            color: #ffffff;
-            background: #1e293b;
+            color: #e2e8f0;
+            background: rgba(255,255,255,0.06);
         }
 
         .sidebar-nav li a.active {
-            color: #ffffff;
-            background: #be123c;
+            color: #fff;
+            background: var(--brand-primary);
             font-weight: 600;
+            box-shadow: 0 2px 8px rgba(190,18,60,0.35);
         }
 
-        .sidebar-nav li a i {
-            font-size: 1.05rem;
+        .sidebar-nav li a i { font-size: 1rem; flex-shrink: 0; }
+
+        /* ─── Sidebar Overlay (mobile) ─────────────── */
+        #sidebarOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1039;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
 
-        /* Content Area */
+        #sidebarOverlay.show { opacity: 1; }
+
+        /* ─── Content Area ─────────────────────────── */
         #content-wrapper {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            transition: all 0.25s ease;
         }
 
-        /* Clean Topbar */
+        /* ─── Topbar ───────────────────────────────── */
         .app-topbar {
-            height: 60px;
-            background: #ffffff;
+            height: var(--topbar-height);
+            background: #fff;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 1.5rem;
+            padding: 0 1.25rem;
             position: sticky;
             top: 0;
-            z-index: 1020;
+            z-index: 1030;
         }
 
-        .page-body {
-            padding: 1.5rem;
-            flex: 1;
-        }
-
-        /* Clean Card Design */
-        .clean-card, .card-custom {
-            background: #ffffff;
+        .topbar-hamburger {
+            width: 36px; height: 36px;
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            border-radius: 8px;
+            background: #f8fafc;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            transition: background 0.15s;
         }
 
-        /* Pulse Live Indicator */
+        .topbar-hamburger:hover { background: #e2e8f0; }
+
+        /* ─── Page Body ────────────────────────────── */
+        .page-body {
+            padding: 1.25rem 1.5rem;
+            flex: 1;
+            animation: fadeUp 0.22s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── Cards ────────────────────────────────── */
+        .clean-card, .card-custom {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        /* ─── Tables global polish ─────────────────── */
+        .table thead th {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color) !important;
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .table tbody tr {
+            transition: background 0.1s;
+        }
+
+        .table-hover tbody tr:hover {
+            background: #fafbfc !important;
+        }
+
+        /* ─── Form controls ────────────────────────── */
+        .form-control, .form-select {
+            border-color: var(--border-color);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(190,18,60,0.1);
+        }
+
+        /* ─── Alerts (flash) ───────────────────────── */
+        .flash-alert {
+            border-radius: 10px;
+            border: none;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ─── Pulse Live ───────────────────────────── */
         .pulse-live {
-            width: 8px;
-            height: 8px;
+            width: 8px; height: 8px;
             background-color: #10b981;
             border-radius: 50%;
             display: inline-block;
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            box-shadow: 0 0 0 0 rgba(16,185,129,0.7);
             animation: pulse-ring 2s infinite;
+            flex-shrink: 0;
         }
 
         @keyframes pulse-ring {
-            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            0%   { box-shadow: 0 0 0 0   rgba(16,185,129,0.7); }
+            70%  { box-shadow: 0 0 0 6px rgba(16,185,129,0);   }
+            100% { box-shadow: 0 0 0 0   rgba(16,185,129,0);   }
         }
 
+        /* ─── Mobile card-table helper ─────────────── */
+        @media (max-width: 575px) {
+            .mobile-card-table thead { display: none; }
+            .mobile-card-table tbody tr {
+                display: block;
+                background: #fff;
+                border: 1px solid var(--border-color);
+                border-radius: 10px;
+                margin-bottom: 0.6rem;
+                padding: 0.75rem 1rem;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            }
+            .mobile-card-table tbody td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border: none !important;
+                padding: 0.3rem 0;
+                font-size: 0.82rem;
+                min-height: 0;
+            }
+            .mobile-card-table tbody td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: var(--text-muted);
+                font-size: 0.72rem;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                flex-shrink: 0;
+                margin-right: 0.5rem;
+            }
+        }
+
+        /* ─── Responsive layout ────────────────────── */
         @media (max-width: 992px) {
-            #sidebar {
-                margin-left: calc(-1 * var(--sidebar-width));
-            }
-            #sidebar.open {
-                margin-left: 0;
-            }
-            #content-wrapper {
-                margin-left: 0;
-            }
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+            #sidebarOverlay { display: block; }
+            #content-wrapper { margin-left: 0; }
+            .topbar-hamburger { display: flex; }
+            .page-body { padding: 1rem; }
+        }
+
+        @media (max-width: 575px) {
+            .page-body { padding: 0.75rem; }
+            .app-topbar { padding: 0 1rem; }
         }
     </style>
 </head>
 <body>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div id="sidebarOverlay"></div>
 
     <!-- Sidebar Navigasi -->
     <nav id="sidebar">
@@ -315,10 +444,10 @@
         <!-- Topbar -->
         <header class="app-topbar">
             <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle">
+                <button class="topbar-hamburger" id="sidebarToggle" aria-label="Buka menu">
                     <i class="bi bi-list"></i>
                 </button>
-                <span class="fw-semibold text-dark fs-6"><?= htmlspecialchars($pageTitle ?? 'Yunda Fashion') ?></span>
+                <span class="fw-semibold text-dark" style="font-size:0.95rem;"><?= htmlspecialchars($pageTitle ?? 'Yunda Fashion') ?></span>
             </div>
 
             <div class="d-flex align-items-center gap-3">
@@ -352,16 +481,16 @@
         <!-- Main Body Content -->
         <main class="page-body">
             <?php if (!empty($flashSuccess)): ?>
-                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3 d-flex align-items-center py-2 px-3 small" role="alert">
-                    <i class="bi bi-check-circle-fill me-2 fs-6"></i>
+                <div class="alert alert-success alert-dismissible fade show flash-alert shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill fs-6"></i>
                     <div><?= htmlspecialchars($flashSuccess) ?></div>
                     <button type="button" class="btn-close small" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
 
             <?php if (!empty($flashError)): ?>
-                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3 d-flex align-items-center py-2 px-3 small" role="alert">
-                    <i class="bi bi-exclamation-circle-fill me-2 fs-6"></i>
+                <div class="alert alert-danger alert-dismissible fade show flash-alert shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill fs-6"></i>
                     <div><?= htmlspecialchars($flashError) ?></div>
                     <button type="button" class="btn-close small" data-bs-dismiss="alert"></button>
                 </div>
@@ -378,21 +507,42 @@
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Header clock
         function updateHeaderClock() {
             const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
+            const pad = n => String(n).padStart(2, '0');
             const el = document.getElementById('headerClock');
-            if (el) el.textContent = `${h}:${m}:${s} WIB`;
+            if (el) el.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
         }
         setInterval(updateHeaderClock, 1000);
 
+        // Sidebar toggle with overlay
         const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('sidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', () => {
-                sidebar.classList.toggle('open');
+        const sidebar   = document.getElementById('sidebar');
+        const overlay   = document.getElementById('sidebarOverlay');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', () => {
+            sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+        });
+
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+
+        // Close sidebar on nav link click (mobile UX)
+        if (window.innerWidth <= 992) {
+            document.querySelectorAll('#sidebar .sidebar-nav a').forEach(link => {
+                link.addEventListener('click', closeSidebar);
             });
         }
     </script>

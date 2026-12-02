@@ -1,10 +1,4 @@
-<?php
-/**
- * View Penyesuaian Stok Fisik (Stock Adjustment)
- * Developer: Salsabila (230504097)
- */
-use App\Config\App;
-?>
+<?php use App\Config\App; ?>
 
 <div class="container-fluid px-0">
     <div class="row align-items-center mb-4">
@@ -23,8 +17,13 @@ use App\Config\App;
     <div class="row g-4">
         <!-- Form Penyesuaian Fisik -->
         <div class="col-lg-5">
-            <div class="card-custom p-4 h-100">
-                <h6 class="fw-bold text-dark mb-3">Form Penyesuaian Stok Fisik</h6>
+            <div class="card-custom p-3 p-md-4 h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="rounded-2 bg-warning-subtle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+                        <i class="bi bi-sliders text-warning-emphasis fs-5"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-0">Form Penyesuaian Stok Fisik</h6>
+                </div>
 
                 <form action="<?= $baseUrl ?>/stock/adjustment" method="POST">
                     <div class="mb-3">
@@ -68,7 +67,7 @@ use App\Config\App;
                         </select>
                     </div>
 
-                    <button type="submit" class="btn btn-warning w-100 rounded-3 fw-bold py-2 text-dark">
+                    <button type="submit" class="btn btn-warning w-100 rounded-3 fw-bold py-2 text-dark" style="min-height:44px;">
                         <i class="bi bi-sliders me-1"></i> Sesuaikan Stok Sistem
                     </button>
                 </form>
@@ -77,14 +76,14 @@ use App\Config\App;
 
         <!-- Riwayat Penyesuaian -->
         <div class="col-lg-7">
-            <div class="card-custom p-4 h-100">
+            <div class="card-custom p-3 p-md-4 h-100">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h6 class="fw-bold text-dark mb-0">Riwayat Penyesuaian Terakhir</h6>
                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Audit Fisik</span>
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 mobile-card-table">
                         <thead class="table-light small">
                             <tr>
                                 <th>Waktu</th>
@@ -100,17 +99,17 @@ use App\Config\App;
                             <?php else: ?>
                                 <?php foreach ($recentAdjustments as $a): ?>
                                     <tr>
-                                        <td class="text-muted"><?= App::formatTanggalPendek($a['created_at']) ?></td>
-                                        <td>
+                                        <td data-label="Waktu" class="text-muted"><?= App::formatTanggalPendek($a['created_at']) ?></td>
+                                        <td data-label="Produk">
                                             <strong class="d-block text-dark"><?= htmlspecialchars($a['product_name']) ?></strong>
                                             <span class="badge bg-light text-muted border" style="font-size:0.7rem;">
                                                 <?= htmlspecialchars($a['size']) ?> - <?= htmlspecialchars($a['color']) ?>
                                             </span>
                                         </td>
-                                        <td class="text-center text-muted">
+                                        <td data-label="Perubahan" class="text-center text-muted">
                                             <?= $a['stock_before'] ?> &rarr; <strong class="text-dark"><?= $a['stock_after'] ?></strong>
                                         </td>
-                                        <td class="text-center">
+                                        <td data-label="Selisih" class="text-center">
                                             <?php if ($a['quantity'] > 0): ?>
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">+<?= $a['quantity'] ?></span>
                                             <?php elseif ($a['quantity'] < 0): ?>
@@ -119,7 +118,7 @@ use App\Config\App;
                                                 <span class="badge bg-light text-muted border">0</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Keterangan">
                                             <span class="text-dark small d-block"><?= htmlspecialchars($a['reference_type'] ?? '') ?></span>
                                             <small class="text-muted"><?= htmlspecialchars($a['user_name']) ?></small>
                                         </td>

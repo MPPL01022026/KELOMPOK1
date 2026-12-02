@@ -15,16 +15,16 @@
     </div>
 
     <!-- Tabel Kategori -->
-    <div class="card-custom p-4">
+    <div class="card-custom p-3 p-md-4">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 mobile-card-table">
                 <thead class="table-light small">
                     <tr>
-                        <th style="width: 70px;">No.</th>
+                        <th style="width: 60px;">No.</th>
                         <th>Nama Kategori</th>
                         <th>Jumlah Produk Terhubung</th>
                         <th>Dibuat Pada</th>
-                        <th class="text-end" style="width: 150px;">Aksi</th>
+                        <th class="text-end" style="width: 120px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="small">
@@ -33,8 +33,8 @@
                     <?php else: ?>
                         <?php foreach ($categories as $index => $cat): ?>
                             <tr>
-                                <td class="fw-semibold text-muted"><?= $index + 1 ?></td>
-                                <td>
+                                <td data-label="No." class="fw-semibold text-muted"><?= $index + 1 ?></td>
+                                <td data-label="Kategori">
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="p-2 rounded-2 bg-danger-subtle text-danger">
                                             <i class="bi bi-tag-fill"></i>
@@ -42,13 +42,13 @@
                                         <span class="fw-bold text-dark fs-6"><?= htmlspecialchars($cat['category_name']) ?></span>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Produk">
                                     <span class="badge bg-secondary-subtle text-dark border">
                                         <?= (int)$cat['product_count'] ?> Produk
                                     </span>
                                 </td>
-                                <td class="text-muted"><?= App::formatTanggalPendek($cat['created_at']) ?></td>
-                                <td class="text-end">
+                                <td data-label="Dibuat" class="text-muted"><?= App::formatTanggalPendek($cat['created_at']) ?></td>
+                                <td data-label="Aksi" class="text-end">
                                     <button class="btn btn-sm btn-light border py-1 px-2 me-1" 
                                             onclick="editCategory(<?= $cat['id'] ?>, '<?= htmlspecialchars(addslashes($cat['category_name'])) ?>')" 
                                             title="Ubah Kategori">

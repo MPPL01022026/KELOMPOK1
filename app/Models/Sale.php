@@ -45,17 +45,80 @@ class Sale extends Model
             throw new Exception("Keranjang belanja masih kosong.");
         }
 
-        if ($paidAmount < $totalAmount) {
-            throw new Exception("Jumlah uang pembayaran kurang dari total belanja.");
+        // Gabungkan kuantitas per variant_id untuk mencegah bypass stok lewat duplikat item
+        $aggregatedItems = [];
+        foreach ($items as $item) {
+            $variantId = (int)($item['variant_id'] ?? 0);
+            $qty = (int)($item['quantity'] ?? 0);
+
+            if ($variantId <= 0 || $qty <= 0) {
+                throw new Exception("Item atau jumlah produk tidak valid.");
+            }
+
+            if (!isset($aggregatedItems[$variantId])) {
+                $aggregatedItems[$variantId] = 0;
+            }
+            $aggregatedItems[$variantId] += $qty;
         }
 
         // Mulai MySQL Transaction
         $this->db->beginTransaction();
 
         try {
+            $lockStmt = $this->db->prepare("
+                SELECT v.id, v.stock, v.size, v.color, p.product_name, p.price, p.status
+                FROM product_variants v
+                JOIN products p ON p.id = v.product_id
+                WHERE v.id = ?
+                FOR UPDATE
+            ");
+
+            $calculatedTotal = 0.0;
+            $preparedItems = [];
+
+            // 1. Kunci baris varian, validasi stok & hitung total harga resmi dari database
+            foreach ($aggregatedItems as $variantId => $qty) {
+                $lockStmt->execute([$variantId]);
+                $variant = $lockStmt->fetch();
+
+                if (!$variant) {
+                    throw new Exception("Varian produk ID #{$variantId} tidak ditemukan.");
+                }
+
+                if (($variant['status'] ?? 'active') !== 'active') {
+                    throw new Exception("Produk {$variant['product_name']} sedang non-aktif dan tidak dapat dijual.");
+                }
+
+                $currentStock = (int)$variant['stock'];
+
+                // TC-06: Membeli produk melebihi stok -> Transaksi ditolak
+                if ($qty > $currentStock) {
+                    throw new Exception("Stok tidak mencukupi untuk {$variant['product_name']} (Ukuran: {$variant['size']}, Warna: {$variant['color']}). Tersedia: {$currentStock} pcs, Diminta: {$qty} pcs.");
+                }
+
+                $unitPrice = (float)$variant['price'];
+                $subtotal = $unitPrice * $qty;
+                $calculatedTotal += $subtotal;
+
+                $preparedItems[] = [
+                    'variant_id' => $variantId,
+                    'qty' => $qty,
+                    'current_stock' => $currentStock,
+                    'new_stock' => $currentStock - $qty,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $subtotal,
+                ];
+            }
+
+            $calculatedTotal = round($calculatedTotal, 2);
+            if ($paidAmount < $calculatedTotal) {
+                throw new Exception("Jumlah uang pembayaran kurang dari total belanja.");
+            }
+
+            $actualChange = round($paidAmount - $calculatedTotal, 2);
             $invoiceNumber = $this->generateInvoiceNumber();
 
-            // 1. Simpan header penjualan (Sales)
+            // 2. Simpan header penjualan (Sales) dengan total & kembalian tervalidasi server
             $saleStmt = $this->db->prepare("
                 INSERT INTO sales (invoice_number, user_id, total_amount, paid_amount, change_amount, payment_method, created_at)
                 VALUES (?, ?, ?, ?, ?, 'cash', NOW())
@@ -63,20 +126,11 @@ class Sale extends Model
             $saleStmt->execute([
                 $invoiceNumber,
                 $userId,
-                $totalAmount,
+                $calculatedTotal,
                 $paidAmount,
-                $changeAmount
+                $actualChange
             ]);
             $saleId = (int)$this->db->lastInsertId();
-
-            // Statement yang akan digunakan berulang dalam loop
-            $lockStmt = $this->db->prepare("
-                SELECT v.id, v.stock, v.size, v.color, p.product_name, p.price
-                FROM product_variants v
-                JOIN products p ON p.id = v.product_id
-                WHERE v.id = ?
-                FOR UPDATE
-            ");
 
             $updateStockStmt = $this->db->prepare("
                 UPDATE product_variants 
@@ -95,56 +149,24 @@ class Sale extends Model
                 VALUES (?, ?, 'sale', ?, ?, ?, 'sale', ?, NOW())
             ");
 
-            $calculatedTotal = 0;
+            // 3. Perbarui stok, simpan item & catat mutasi stok
+            foreach ($preparedItems as $pItem) {
+                $updateStockStmt->execute([$pItem['new_stock'], $pItem['variant_id']]);
 
-            // 2. Loop setiap item dalam keranjang
-            foreach ($items as $item) {
-                $variantId = (int)$item['variant_id'];
-                $qty = (int)$item['quantity'];
-
-                if ($qty <= 0) {
-                    throw new Exception("Jumlah item tidak valid.");
-                }
-
-                // Kunci baris varian untuk mencegah race condition (FOR UPDATE)
-                $lockStmt->execute([$variantId]);
-                $variant = $lockStmt->fetch();
-
-                if (!$variant) {
-                    throw new Exception("Varian produk ID #{$variantId} tidak ditemukan.");
-                }
-
-                $currentStock = (int)$variant['stock'];
-
-                // TC-06: Membeli produk melebihi stok -> Transaksi ditolak
-                if ($qty > $currentStock) {
-                    throw new Exception("Stok tidak mencukupi untuk {$variant['product_name']} (Ukuran: {$variant['size']}, Warna: {$variant['color']}). Tersedia: {$currentStock} pcs, Diminta: {$qty} pcs.");
-                }
-
-                $newStock = $currentStock - $qty;
-                $unitPrice = (float)$variant['price'];
-                $subtotal = $unitPrice * $qty;
-                $calculatedTotal += $subtotal;
-
-                // Update stok varian
-                $updateStockStmt->execute([$newStock, $variantId]);
-
-                // Simpan detail item penjualan
                 $itemStmt->execute([
                     $saleId,
-                    $variantId,
-                    $qty,
-                    $unitPrice,
-                    $subtotal
+                    $pItem['variant_id'],
+                    $pItem['qty'],
+                    $pItem['unit_price'],
+                    $pItem['subtotal']
                 ]);
 
-                // Catat ke log stock_movements
                 $movementStmt->execute([
-                    $variantId,
+                    $pItem['variant_id'],
                     $userId,
-                    -$qty,
-                    $currentStock,
-                    $newStock,
+                    -$pItem['qty'],
+                    $pItem['current_stock'],
+                    $pItem['new_stock'],
                     $saleId
                 ]);
             }
@@ -156,9 +178,9 @@ class Sale extends Model
                 'success' => true,
                 'sale_id' => $saleId,
                 'invoice_number' => $invoiceNumber,
-                'total_amount' => $totalAmount,
+                'total_amount' => $calculatedTotal,
                 'paid_amount' => $paidAmount,
-                'change_amount' => $changeAmount,
+                'change_amount' => $actualChange,
                 'message' => 'Transaksi berhasil diproses.'
             ];
         } catch (Exception $e) {

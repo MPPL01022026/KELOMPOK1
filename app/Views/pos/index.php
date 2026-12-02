@@ -1,111 +1,229 @@
 <?php use App\Config\App; ?>
 
 <style>
-    /* Clean Modern POS Styles */
+    /* ─── POS Product Cards ──────────────────── */
     .pos-product-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 14px;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 13px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         height: 100%;
-        transition: all 0.15s ease-in-out;
+        transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+        cursor: default;
     }
 
     .pos-product-card:hover {
-        border-color: #cbd5e1;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        border-color: #be123c;
+        box-shadow: 0 6px 18px rgba(190,18,60,0.08);
         transform: translateY(-2px);
     }
 
+    .pos-card-top {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+
+    .pos-thumb-wrap {
+        width: 76px;
+        height: 95px;
+        aspect-ratio: 4 / 5;
+        flex-shrink: 0;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pos-thumb-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.25s ease;
+    }
+
+    .pos-product-card:hover .pos-thumb-wrap img {
+        transform: scale(1.04);
+    }
+
+    .pos-prod-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.32;
+        color: #0f172a;
+        margin: 4px 0 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .pos-prod-price {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #be123c;
+        letter-spacing: -0.2px;
+    }
+
+    /* ─── Category Pills ─────────────────────── */
     .pos-cat-pill {
         white-space: nowrap;
         border-radius: 20px;
         padding: 6px 14px;
         font-size: 0.8rem;
         font-weight: 500;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
         color: #475569;
         cursor: pointer;
         transition: all 0.15s;
+        flex-shrink: 0;
     }
 
     .pos-cat-pill:hover {
-        background: #f1f5f9;
+        background: #f8fafc;
+        border-color: #cbd5e1;
         color: #0f172a;
     }
 
     .pos-cat-pill.active {
         background: #0f172a;
-        color: #ffffff;
+        color: #fff;
         border-color: #0f172a;
     }
 
-    /* Cart Panel */
+    /* ─── Cart Panel ─────────────────────────── */
     .pos-cart-panel {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
         display: flex;
         flex-direction: column;
         height: calc(100vh - 100px);
         position: sticky;
-        top: 80px;
+        top: 70px;
     }
 
     .cart-items-body {
         flex: 1;
         overflow-y: auto;
-        padding: 12px;
+        padding: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: #e2e8f0 transparent;
     }
+
+    .cart-items-body::-webkit-scrollbar { width: 4px; }
+    .cart-items-body::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
 
     .cart-item-row {
         background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
         padding: 10px 12px;
         margin-bottom: 8px;
+        transition: border-color 0.15s;
     }
 
+    .cart-item-row:hover { border-color: #cbd5e1; }
+
+    /* ─── Qty buttons — min 44px for mobile ─── */
     .qty-btn {
-        width: 26px;
-        height: 26px;
+        width: 36px;
+        height: 36px;
         padding: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        font-weight: 600;
-        font-size: 0.85rem;
+        border-radius: 8px;
+        border: 1.5px solid #cbd5e1;
+        background: #fff;
+        font-weight: 700;
+        font-size: 1rem;
         color: #334155;
+        transition: background 0.12s, border-color 0.12s;
+        cursor: pointer;
+        touch-action: manipulation;
     }
 
-    .qty-btn:hover {
-        background: #e2e8f0;
-    }
+    .qty-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .qty-btn.dec:hover { background: #fef2f2; border-color: #fca5a5; color: #be123c; }
+    .qty-btn.inc:hover { background: #f0fdf4; border-color: #86efac; color: #15803d; }
 
+    /* ─── Money chips ─────────────────────────── */
     .money-chip {
         font-size: 0.75rem;
         font-weight: 600;
-        padding: 5px 8px;
-        border-radius: 6px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
+        padding: 7px 6px;
+        border-radius: 8px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
         color: #334155;
         flex: 1;
         text-align: center;
         cursor: pointer;
         transition: all 0.15s;
+        touch-action: manipulation;
+        min-height: 36px;
     }
 
     .money-chip:hover {
         background: #f1f5f9;
-        border-color: #cbd5e1;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    .money-chip.active {
+        background: #0f172a;
+        border-color: #0f172a;
+        color: #fff;
+    }
+
+    /* ─── Empty cart state ─────────────────── */
+    .pos-empty-cart {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 180px;
+        color: #94a3b8;
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    /* ─── Add to cart btn ─────────────────── */
+    .btn-add-pos {
+        min-height: 44px;
+        font-weight: 600;
+        font-size: 0.82rem;
+        touch-action: manipulation;
+        border-color: #be123c;
+        color: #be123c;
+        background: #fff;
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn-add-pos:hover:not(:disabled) {
+        background-color: #be123c;
+        border-color: #be123c;
+        color: #ffffff;
+    }
+
+    /* ─── Mobile: single-column POS ────────── */
+    @media (max-width: 991px) {
+        .pos-cart-panel {
+            height: auto;
+            position: static;
+            min-height: 400px;
+        }
     }
 </style>
 
@@ -135,28 +253,39 @@
 
             <!-- Product Cards Grid -->
             <div class="row g-3" id="posProductGrid">
+                <?php $productUploadDir = dirname(dirname(dirname(__DIR__))) . '/public/uploads/products/'; ?>
                 <?php foreach ($products as $p): ?>
-                    <div class="col-sm-6 col-md-4 pos-prod-col" 
+                    <?php $hasImage = !empty($p['image']) && file_exists($productUploadDir . $p['image']); ?>
+                    <div class="col-sm-6 col-xl-4 pos-prod-col" 
                          data-cat="<?= $p['category_id'] ?>" 
                          data-name="<?= strtolower(htmlspecialchars($p['product_name'])) ?>">
                         <div class="pos-product-card">
-                            <!-- Card Header: Category & Price -->
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge bg-light text-secondary border fw-normal" style="font-size:0.72rem;">
-                                    <?= htmlspecialchars($p['category_name']) ?>
-                                </span>
-                                <span class="fw-bold fs-6 text-danger" style="color:#be123c !important;">
-                                    <?= App::formatRupiah($p['price']) ?>
-                                </span>
+                            <!-- Card Top: 4:5 Product Photo + Meta -->
+                            <div class="pos-card-top">
+                                <div class="pos-thumb-wrap">
+                                    <?php if ($hasImage): ?>
+                                        <img src="<?= $baseUrl ?>/public/uploads/products/<?= htmlspecialchars($p['image']) ?>"
+                                             alt="<?= htmlspecialchars($p['product_name']) ?>"
+                                             width="76" height="95" loading="lazy">
+                                    <?php else: ?>
+                                        <i class="bi bi-bag text-muted fs-4" aria-hidden="true"></i>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <span class="badge bg-light text-secondary border fw-normal" style="font-size:0.7rem;">
+                                        <?= htmlspecialchars($p['category_name']) ?>
+                                    </span>
+                                    <h6 class="pos-prod-title" title="<?= htmlspecialchars($p['product_name']) ?>">
+                                        <?= htmlspecialchars($p['product_name']) ?>
+                                    </h6>
+                                    <div class="pos-prod-price">
+                                        <?= App::formatRupiah($p['price']) ?>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Title -->
-                            <h6 class="fw-semibold text-dark mb-3" style="min-height: 40px; font-size: 0.92rem; line-height: 1.35;">
-                                <?= htmlspecialchars($p['product_name']) ?>
-                            </h6>
-
                             <!-- Variant Dropdown -->
-                            <div class="mb-3">
+                            <div class="mb-3 mt-auto">
                                 <label class="small text-muted d-block mb-1" style="font-size:0.72rem;">Varian Ukuran & Warna:</label>
                                 <select class="form-select form-select-sm pos-variant-select" style="font-size:0.8rem;">
                                     <?php if (empty($p['variants'])): ?>
@@ -178,10 +307,9 @@
                             </div>
 
                             <!-- Add Button -->
-                            <button type="button" class="btn btn-outline-danger btn-sm w-100 fw-semibold py-2 rounded-2 mt-auto btn-add-pos" 
-                                    style="border-color:#be123c; color:#be123c;"
+                            <button type="button" class="btn btn-sm w-100 fw-semibold py-2 rounded-2 btn-add-pos" 
                                     <?= empty($p['variants']) ? 'disabled' : '' ?>>
-                                <i class="bi bi-cart-plus me-1"></i> Tambah ke Keranjang
+                                <i class="bi bi-cart-plus me-1" aria-hidden="true"></i> Tambah ke Keranjang
                             </button>
                         </div>
                     </div>
@@ -381,9 +509,9 @@
                     <div class="d-flex justify-content-between align-items-center mt-2">
                         <span class="small fw-semibold text-danger">${formatRp(sub)}</span>
                         <div class="d-flex align-items-center gap-1">
-                            <button type="button" class="qty-btn" onclick="stepPosItem(${index}, -1)">-</button>
-                            <span class="small fw-bold px-2">${item.quantity}</span>
-                            <button type="button" class="qty-btn" onclick="stepPosItem(${index}, 1)">+</button>
+                            <button type="button" class="qty-btn dec" onclick="stepPosItem(${index}, -1)">−</button>
+                            <span class="small fw-bold px-2 fs-6">${item.quantity}</span>
+                            <button type="button" class="qty-btn inc" onclick="stepPosItem(${index}, 1)">+</button>
                         </div>
                     </div>
                 </div>

@@ -1,10 +1,4 @@
-<?php
-/**
- * View Pencatatan Barang Masuk (Restock)
- * Developer: Salsabila (230504097)
- */
-use App\Config\App;
-?>
+<?php use App\Config\App; ?>
 
 <div class="container-fluid px-0">
     <div class="row align-items-center mb-4">
@@ -24,7 +18,12 @@ use App\Config\App;
         <!-- Form Restock -->
         <div class="col-lg-5">
             <div class="card-custom p-4 h-100">
-                <h6 class="fw-bold text-dark mb-3">Formulir Tambah Pasokan Barang</h6>
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="rounded-2 bg-success-subtle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+                        <i class="bi bi-box-arrow-in-down text-success fs-5"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-0">Formulir Tambah Pasokan Barang</h6>
+                </div>
 
                 <form action="<?= $baseUrl ?>/stock/restock" method="POST">
                     <div class="mb-3">
@@ -33,7 +32,7 @@ use App\Config\App;
                             <option value="">-- Pilih Varian Pakaian --</option>
                             <?php foreach ($variants as $v): ?>
                                 <option value="<?= $v['variant_id'] ?>" data-stock="<?= $v['stock'] ?>">
-                                    <?= htmlspecialchars($v['product_name']) ?> — [<?= htmlspecialchars($v['size']) ?> | <?= htmlspecialchars($v['color']) ?>] (Stok Sekarang: <?= $v['stock'] ?> pcs)
+                                    <?= htmlspecialchars($v['product_name']) ?> — [<?= htmlspecialchars($v['size']) ?> | <?= htmlspecialchars($v['color']) ?>] (Stok: <?= $v['stock'] ?> pcs)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -52,7 +51,7 @@ use App\Config\App;
                         <textarea name="notes" class="form-control" rows="3" placeholder="Contoh: Pasokan konveksi Bandung, No. DO #8821"></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100 rounded-3 fw-semibold py-2">
+                    <button type="submit" class="btn btn-success w-100 rounded-3 fw-semibold py-2" style="min-height:44px;">
                         <i class="bi bi-box-arrow-in-down me-1"></i> Simpan Barang Masuk
                     </button>
                 </form>
@@ -68,7 +67,7 @@ use App\Config\App;
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 mobile-card-table">
                         <thead class="table-light small">
                             <tr>
                                 <th>Waktu</th>
@@ -84,22 +83,21 @@ use App\Config\App;
                             <?php else: ?>
                                 <?php foreach ($recentRestocks as $r): ?>
                                     <tr>
-                                        <td class="text-muted"><?= App::formatTanggalPendek($r['created_at']) ?></td>
-                                        <td>
+                                        <td data-label="Waktu" class="text-muted"><?= App::formatTanggalPendek($r['created_at']) ?></td>
+                                        <td data-label="Produk">
                                             <strong class="d-block text-dark"><?= htmlspecialchars($r['product_name']) ?></strong>
                                             <span class="badge bg-light text-muted border" style="font-size:0.7rem;">
                                                 <?= htmlspecialchars($r['size']) ?> - <?= htmlspecialchars($r['color']) ?>
                                             </span>
                                         </td>
-                                        <td class="text-center">
+                                        <td data-label="Masuk" class="text-center">
                                             <span class="badge bg-success text-white fw-bold">+<?= $r['quantity'] ?> pcs</span>
                                         </td>
-                                        <td class="text-center text-muted">
+                                        <td data-label="Stok" class="text-center text-muted">
                                             <?= $r['stock_before'] ?> &rarr; <strong class="text-dark"><?= $r['stock_after'] ?></strong>
                                         </td>
-                                        <td>
+                                        <td data-label="Operator">
                                             <span class="text-dark small"><?= htmlspecialchars($r['user_name']) ?></span>
-                                            <small class="text-muted d-block" style="font-size:0.68rem;"><?= htmlspecialchars($r['reference_type'] ?? '') ?></small>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
