@@ -79,7 +79,7 @@ class User extends Model
 
     public function toggleStatus(int $id): bool
     {
-        $stmt = $this->db->prepare("UPDATE users SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?");
+        $stmt = $this->db->prepare("UPDATE users SET is_active = CASE WHEN is_active = 1 THEN 0 ELSE 1 END WHERE id = ?");
         return $stmt->execute([$id]);
     }
 }

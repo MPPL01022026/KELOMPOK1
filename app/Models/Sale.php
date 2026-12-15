@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use App\Config\Database;
 use App\Core\Model;
 use Exception;
 use PDO;
@@ -65,12 +66,13 @@ class Sale extends Model
         $this->db->beginTransaction();
 
         try {
+            $forUpdate = Database::isSqlite() ? '' : 'FOR UPDATE';
             $lockStmt = $this->db->prepare("
                 SELECT v.id, v.stock, v.size, v.color, p.product_name, p.price, p.status
                 FROM product_variants v
                 JOIN products p ON p.id = v.product_id
                 WHERE v.id = ?
-                FOR UPDATE
+                {$forUpdate}
             ");
 
             $calculatedTotal = 0.0;
@@ -290,18 +292,19 @@ class Sale extends Model
 
     public function getWeeklySalesChartData(): array
     {
-        // 7 hari terakhir
-        $stmt = $this->db->query("
+        // 7 hari terakhir (kompatibel MySQL & SQLite)
+        $since = date('Y-m-d 00:00:00', strtotime('-6 days'));
+        $stmt = $this->db->prepare("
             SELECT 
                 DATE(created_at) AS sale_date,
-                DATE_FORMAT(created_at, '%d %b') AS label_date,
                 COALESCE(SUM(total_amount), 0) AS daily_revenue,
                 COUNT(id) AS transaction_count
             FROM sales
-            WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+            WHERE created_at >= ?
             GROUP BY DATE(created_at)
             ORDER BY DATE(created_at) ASC
         ");
+        $stmt->execute([$since]);
         $rows = $stmt->fetchAll();
 
         // Buat array 7 hari berurutan lengkap

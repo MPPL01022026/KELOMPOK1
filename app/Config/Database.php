@@ -7,6 +7,7 @@ use PDOException;
 class Database
 {
     private static ?PDO $instance = null;
+    private static string $driver = 'mysql';
 
     private static string $host = '127.0.0.1';
     private static string $port = '3306';
@@ -33,7 +34,8 @@ class Database
             $sslCa = self::env('DB_SSL_CA');
 
             if ($isVercel && self::env('DB_HOST') === '') {
-                die("Konfigurasi Database Vercel Belum Diisi: Atur Environment Variables DB_HOST, DB_PORT, DB_NAME, DB_USER, dan DB_PASS pada Project Settings Vercel.");
+                self::$instance = self::createSqliteConnection();
+                return self::$instance;
             }
 
             $dsn = "mysql:host={$host};port={$port};dbname={$dbName};charset=" . self::$charset;
@@ -55,6 +57,44 @@ class Database
         }
 
         return self::$instance;
+    }
+
+    public static function isSqlite(): bool
+    {
+        self::getConnection();
+        return self::$driver === 'sqlite';
+    }
+
+    private static function createSqliteConnection(): PDO
+    {
+        $dbPath = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'yundafashion.sqlite';
+        $needsInit = !file_exists($dbPath) || filesize($dbPath) === 0;
+
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
+
+        try {
+            $pdo = new PDO('sqlite:' . $dbPath, null, null, $options);
+            $pdo->exec('PRAGMA foreign_keys = ON;');
+            $pdo->sqliteCreateFunction('NOW', static fn(): string => date('Y-m-d H:i:s'), 0);
+            $pdo->sqliteCreateFunction('CURDATE', static fn(): string => date('Y-m-d'), 0);
+
+            if ($needsInit) {
+                $initSqlPath = __DIR__ . '/sqlite_init.sql';
+                if (!file_exists($initSqlPath)) {
+                    throw new PDOException('File inisialisasi SQLite tidak ditemukan.');
+                }
+                $pdo->exec((string)file_get_contents($initSqlPath));
+            }
+
+            self::$driver = 'sqlite';
+            return $pdo;
+        } catch (PDOException $e) {
+            die("Koneksi Basis Data SQLite Gagal: " . htmlspecialchars($e->getMessage()));
+        }
     }
 
     public static function beginTransaction(): bool

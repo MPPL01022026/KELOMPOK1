@@ -7,6 +7,7 @@
  */
 namespace App\Models;
 
+use App\Config\Database;
 use App\Core\Model;
 use Exception;
 use PDO;
@@ -68,7 +69,8 @@ class StockMovement extends Model
 
         try {
             // Lock variant row
-            $stmt = $this->db->prepare("SELECT id, stock, size, color FROM product_variants WHERE id = ? FOR UPDATE");
+            $forUpdate = Database::isSqlite() ? '' : 'FOR UPDATE';
+            $stmt = $this->db->prepare("SELECT id, stock, size, color FROM product_variants WHERE id = ? {$forUpdate}");
             $stmt->execute([$variantId]);
             $variant = $stmt->fetch();
 
@@ -127,7 +129,8 @@ class StockMovement extends Model
 
         try {
             // Lock variant row
-            $stmt = $this->db->prepare("SELECT id, stock, size, color FROM product_variants WHERE id = ? FOR UPDATE");
+            $forUpdate = Database::isSqlite() ? '' : 'FOR UPDATE';
+            $stmt = $this->db->prepare("SELECT id, stock, size, color FROM product_variants WHERE id = ? {$forUpdate}");
             $stmt->execute([$variantId]);
             $variant = $stmt->fetch();
 
