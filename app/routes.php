@@ -15,10 +15,11 @@ use App\Controllers\ReportController;
 use App\Controllers\UserController;
 use App\Config\App;
 
-// Halaman Utama: Redirect cerdas berdasarkan status autentikasi
-$router->get('/', [AuthController::class, 'rootRedirect']);
+// Halaman Utama (Home Page Publik): Etalase Digital Twin untuk pembeli
+$router->get('/', [DigitalTwinController::class, 'publicHome']);
+$router->get('/digital-twin/public-api', [DigitalTwinController::class, 'publicApiData']);
 
-// Autentikasi
+// Autentikasi Staf (Admin & Kasir)
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/logout', [AuthController::class, 'logout']);
@@ -27,7 +28,7 @@ $router->get('/logout', [AuthController::class, 'logout']);
 $router->get('/pos', [PosController::class, 'index'], ['auth']);
 $router->post('/pos/checkout', [PosController::class, 'checkout'], ['auth']);
 
-// Modul Etalase Digital Twin (Kasir & Admin)
+// Modul Etalase Digital Twin Internal (Kasir & Admin)
 $router->get('/digital-twin', [DigitalTwinController::class, 'index'], ['auth']);
 $router->get('/digital-twin/api', [DigitalTwinController::class, 'apiData'], ['auth']);
 

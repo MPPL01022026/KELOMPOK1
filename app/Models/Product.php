@@ -171,17 +171,21 @@ class Product extends Model
     /**
      * Mengambil representasi Digital Twin lengkap beserta status stok
      */
-    public function getDigitalTwinData(?int $categoryId = null, ?string $keyword = null, ?string $stockStatus = null): array
+    public function getDigitalTwinData(?int $categoryId = null, ?string $keyword = null, ?string $stockStatus = null, bool $activeOnly = false): array
     {
         $sql = "
             SELECT 
-                p.id, p.product_name, p.price, p.image, p.status,
+                p.id, p.product_name, p.description, p.price, p.image, p.status,
                 c.id AS category_id, c.category_name
             FROM products p
             JOIN categories c ON c.id = p.category_id
             WHERE 1=1
         ";
         $params = [];
+
+        if ($activeOnly) {
+            $sql .= " AND p.status = 'active'";
+        }
 
         if ($categoryId) {
             $sql .= " AND p.category_id = ?";

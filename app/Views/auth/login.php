@@ -230,6 +230,12 @@
                     Masuk ke Sistem
                 </button>
             </form>
+
+            <div class="text-center mt-3 pt-3 border-top">
+                <a href="<?= $baseUrl ?>/" class="text-decoration-none small fw-semibold" style="color:#64748b;">
+                    <i class="bi bi-shop me-1"></i>Kembali ke Etalase Toko (Pembeli)
+                </a>
+            </div>
         </div>
 
         <div class="auth-footer">
