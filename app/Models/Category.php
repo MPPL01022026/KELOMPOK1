@@ -12,7 +12,7 @@ class Category extends Model
             SELECT c.*, COUNT(p.id) AS product_count 
             FROM categories c
             LEFT JOIN products p ON p.category_id = c.id
-            GROUP BY c.id
+            GROUP BY c.id, c.category_name, c.created_at
             ORDER BY c.category_name ASC
         ");
         return $stmt->fetchAll();
@@ -30,7 +30,7 @@ class Category extends Model
     {
         $stmt = $this->db->prepare("INSERT INTO categories (category_name, created_at) VALUES (?, NOW())");
         $stmt->execute([trim($name)]);
-        return (int)$this->db->lastInsertId();
+        return $this->lastInsertIdFor('categories');
     }
 
     public function update(int $id, string $name): bool

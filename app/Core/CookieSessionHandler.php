@@ -125,3 +125,4 @@ class CookieSessionHandler implements SessionHandlerInterface
         return 0;
     }
 }
+

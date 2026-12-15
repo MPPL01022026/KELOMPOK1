@@ -132,7 +132,7 @@ class Sale extends Model
                 $paidAmount,
                 $actualChange
             ]);
-            $saleId = (int)$this->db->lastInsertId();
+            $saleId = $this->lastInsertIdFor('sales');
 
             $updateStockStmt = $this->db->prepare("
                 UPDATE product_variants 
@@ -253,7 +253,7 @@ class Sale extends Model
             $params[] = $userId;
         }
 
-        $sql .= " GROUP BY s.id ORDER BY s.id DESC LIMIT ?";
+        $sql .= " GROUP BY s.id, u.name ORDER BY s.id DESC LIMIT ?";
         $params[] = $limit;
 
         $stmt = $this->db->prepare($sql);
@@ -268,22 +268,25 @@ class Sale extends Model
 
     public function getTodaySummary(): array
     {
-        $stmt = $this->db->query("
+        $todayDate = date('Y-m-d');
+        $stmt = $this->db->prepare("
             SELECT 
                 COALESCE(SUM(total_amount), 0) AS today_omzet,
                 COUNT(id) AS today_transactions
             FROM sales
-            WHERE DATE(created_at) = CURDATE()
+            WHERE DATE(created_at) = ?
         ");
+        $stmt->execute([$todayDate]);
         $today = $stmt->fetch();
 
         // Ambil juga total produk terjual hari ini
-        $qtyStmt = $this->db->query("
+        $qtyStmt = $this->db->prepare("
             SELECT COALESCE(SUM(si.quantity), 0) AS today_qty
             FROM sale_items si
             JOIN sales s ON s.id = si.sale_id
-            WHERE DATE(s.created_at) = CURDATE()
+            WHERE DATE(s.created_at) = ?
         ");
+        $qtyStmt->execute([$todayDate]);
         $todayQty = $qtyStmt->fetchColumn();
 
         $today['today_qty'] = (int)$todayQty;
@@ -346,7 +349,7 @@ class Sale extends Model
             JOIN product_variants v ON v.id = si.variant_id
             JOIN products p ON p.id = v.product_id
             JOIN categories c ON c.id = p.category_id
-            GROUP BY p.id
+            GROUP BY p.id, p.product_name, c.category_name, p.price
             ORDER BY total_sold DESC, total_revenue DESC
             LIMIT ?
         ");

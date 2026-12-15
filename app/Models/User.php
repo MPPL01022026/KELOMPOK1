@@ -42,7 +42,7 @@ class User extends Model
             $data['role'] ?? 'kasir',
             $data['is_active'] ?? 1
         ]);
-        return (int)$this->db->lastInsertId();
+        return $this->lastInsertIdFor('users');
     }
 
     public function update(int $id, array $data): bool

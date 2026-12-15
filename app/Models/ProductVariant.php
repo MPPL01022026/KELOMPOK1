@@ -44,7 +44,7 @@ class ProductVariant extends Model
             (int)($data['stock'] ?? 0),
             (int)($data['min_stock'] ?? 3)
         ]);
-        return (int)$this->db->lastInsertId();
+        return $this->lastInsertIdFor('product_variants');
     }
 
     public function update(int $id, array $data): bool

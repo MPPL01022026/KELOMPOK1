@@ -33,12 +33,12 @@ class Product extends Model
         }
 
         if ($keyword) {
-            $sql .= " AND (p.product_name LIKE ? OR p.description LIKE ?)";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(?) OR LOWER(COALESCE(p.description, '')) LIKE LOWER(?))";
             $params[] = "%$keyword%";
             $params[] = "%$keyword%";
         }
 
-        $sql .= " GROUP BY p.id ORDER BY p.id DESC";
+        $sql .= " GROUP BY p.id, c.category_name ORDER BY p.id DESC";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
@@ -72,7 +72,7 @@ class Product extends Model
             $data['price'],
             $data['status'] ?? 'active'
         ]);
-        return (int)$this->db->lastInsertId();
+        return $this->lastInsertIdFor('products');
     }
 
     public function update(int $id, array $data): bool
@@ -141,7 +141,7 @@ class Product extends Model
         }
 
         if ($keyword) {
-            $sql .= " AND (p.product_name LIKE ? OR c.category_name LIKE ?)";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(?) OR LOWER(c.category_name) LIKE LOWER(?))";
             $params[] = "%$keyword%";
             $params[] = "%$keyword%";
         }
@@ -189,7 +189,7 @@ class Product extends Model
         }
 
         if ($keyword) {
-            $sql .= " AND (p.product_name LIKE ? OR c.category_name LIKE ?)";
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(?) OR LOWER(c.category_name) LIKE LOWER(?))";
             $params[] = "%$keyword%";
             $params[] = "%$keyword%";
         }

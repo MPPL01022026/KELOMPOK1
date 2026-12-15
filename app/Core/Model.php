@@ -12,4 +12,12 @@ abstract class Model
     {
         $this->db = Database::getConnection();
     }
+
+    protected function lastInsertIdFor(string $table): int
+    {
+        if (Database::isPgsql()) {
+            return (int)$this->db->lastInsertId($table . '_id_seq');
+        }
+        return (int)$this->db->lastInsertId();
+    }
 }

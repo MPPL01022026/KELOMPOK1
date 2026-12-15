@@ -207,3 +207,4 @@ INSERT OR IGNORE INTO stock_movements (id, variant_id, user_id, movement_type, q
 (8, 1, 2, 'sale', -1, 16, 15, 'sale', 1, datetime('now', 'localtime', '-2 days')),
 (9, 7, 2, 'sale', -1, 19, 18, 'sale', 1, datetime('now', 'localtime', '-2 days')),
 (10, 1, 2, 'sale', -2, 17, 15, 'sale', 3, datetime('now', 'localtime'));
+
