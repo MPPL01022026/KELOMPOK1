@@ -9,17 +9,19 @@ class App
 
     public static function getBaseUrl(): string
     {
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $protocol = $isHttps ? "https://" : "http://";
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
         
         // Deteksi subpath folder project
         $scriptName = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-        // Jika scriptName berakhir dengan /public, arahkan base url ke root project atau ke scriptName
-        // Agar konsisten, kita gunakan path base project:
+        // Jika scriptName berakhir dengan /public atau /api, arahkan base url ke root project
         $base = rtrim($scriptName, '/');
-        // Bersihkan '/public' jika masuk dari public folder
         if (str_ends_with($base, '/public')) {
             $base = substr($base, 0, -7);
+        } elseif (str_ends_with($base, '/api')) {
+            $base = substr($base, 0, -4);
         }
         
         return $protocol . $host . $base;

@@ -37,6 +37,8 @@ class Router
         $base = rtrim($scriptDir, '/');
         if (str_ends_with($base, '/public')) {
             $base = substr($base, 0, -7);
+        } elseif (str_ends_with($base, '/api')) {
+            $base = substr($base, 0, -4);
         }
 
         // Hilangkan base folder dari URI
@@ -44,9 +46,11 @@ class Router
             $requestUri = substr($requestUri, strlen($base));
         }
 
-        // Hilangkan '/public' jika ada di URI
+        // Hilangkan '/public' atau '/api' jika ada di URI
         if (str_starts_with($requestUri, '/public')) {
             $requestUri = substr($requestUri, 7);
+        } elseif (str_starts_with($requestUri, '/api')) {
+            $requestUri = substr($requestUri, 4);
         }
 
         $requestUri = '/' . trim($requestUri, '/');
