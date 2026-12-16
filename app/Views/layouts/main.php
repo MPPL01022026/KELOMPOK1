@@ -199,12 +199,12 @@
         .page-body {
             padding: 1.25rem 1.5rem;
             flex: 1;
-            animation: fadeUp 0.22s ease both;
+            animation: fadeUp 0.22s ease;
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; }
+            to   { opacity: 1; }
         }
 
         /* ─── Cards ────────────────────────────────── */
@@ -545,6 +545,10 @@
                 link.addEventListener('click', closeSidebar);
             });
         }
+        // Pindahkan modal ke body agar tidak tertutup backdrop oleh stacking context parent
+        document.querySelectorAll('.page-body .modal').forEach(modalEl => {
+            document.body.appendChild(modalEl);
+        });
     </script>
 </body>
 </html>
