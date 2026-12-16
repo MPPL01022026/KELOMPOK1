@@ -16,6 +16,9 @@
   <a href="https://kjpskfoi0jra.jp.larksuite.com/base/USifbL6kLaaVzOsK3InjP4yjpUh?from=from_copylink" target="_blank">
     <img src="https://img.shields.io/badge/Project%20Management-Lark-00A5FF?style=for-the-badge&logo=lark&logoColor=white" alt="Lark Project Management" />
   </a>
+  <a href="https://yunda-fashion.vercel.app/" target="_blank">
+    <img src="https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo Vercel" />
+  </a>
 </p>
 
 ---
@@ -28,6 +31,7 @@
 * **Metode Pengembangan:** Agile Scrum
 * **Versi Dokumen PRD:** 1.0 (Rancangan Awal)
 * **Repository:** [https://github.com/MPPL01022026/KELOMPOK1](https://github.com/MPPL01022026/KELOMPOK1)
+* **Live Website (Vercel):** [https://yunda-fashion.vercel.app/](https://yunda-fashion.vercel.app/)
 * **Link Canva** https://canva.link/dbx5176vjgnn57c
 
 ---
