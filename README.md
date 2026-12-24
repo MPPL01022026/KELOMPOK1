@@ -16,7 +16,9 @@
   <a href="https://kjpskfoi0jra.jp.larksuite.com/base/USifbL6kLaaVzOsK3InjP4yjpUh?from=from_copylink" target="_blank">
     <img src="https://img.shields.io/badge/Project%20Management-Lark-00A5FF?style=for-the-badge&logo=lark&logoColor=white" alt="Lark Project Management" />
   </a>
-  <a href="https://yunda-fashion.vercel.app/" target="_blank">
+  <a href="https://yunda-fashion.vercel.app/" 
+    account
+    USername : Admin, Password : admin123 target="_blank">
     <img src="https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo Vercel" />
   </a>
 </p>
