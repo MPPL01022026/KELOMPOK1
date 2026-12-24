@@ -28,7 +28,7 @@
 
 * **Mata Kuliah:** Manajemen Proyek Perangkat Lunak (MPPL)
 * **Studi Kasus:** UMKM Toko Pakaian Wanita **Yunda Fashion**
-* * **Username : Admin
+* * **Username : admin
       Password : admin123**
 * **Kelompok:** 1 (Satu)
 * **Metode Pengembangan:** Agile Scrum
